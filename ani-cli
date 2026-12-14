@@ -169,20 +169,20 @@ call_python_scraper() {
     else
         die "Program \"python3\" or \"python\" not found. It is required for Anime-Sama source."
     fi
-    
+
     script_dir=$(dirname "$0")
     scraper_path="${script_dir}/scrap/animesama"
-    
+
     if [ ! -d "$scraper_path" ]; then
         die "scrap/animesama/ not found in the same directory as ani-cli."
     fi
-    
+
     # execute python package
     _extra_args=""
     [ "$mode" = "dub" ] || [ "$mode" = "vf" ] && _extra_args="$_extra_args --vf"
     [ "$scans_mode" = "1" ] && _extra_args="$_extra_args --scans"
     [ -n "$source_server" ] && _extra_args="$_extra_args --source $source_server"
-    
+
     # shellcheck disable=SC2086
     "$python_cmd" "$scraper_path" "$1" "$2" $_extra_args
 }
@@ -196,14 +196,14 @@ call_movix_scraper() {
     else
         die "Program \"python3\" or \"python\" not found. Il est requis pour la source Movix."
     fi
-    
+
     script_dir=$(dirname "$0")
     scraper_path="${script_dir}/scrap/movix"
-    
+
     if [ ! -d "$scraper_path" ]; then
         die "scrap/movix/ not found in the same directory as ani-cli."
     fi
-    
+
     # $1 = action (search/episodes/extract)
     # $2 = argument
     # $3 = content type (anime/tv/movie/multi) - optional
@@ -212,7 +212,7 @@ call_movix_scraper() {
     _movix_arg="$2"
     _movix_type="${3:-multi}"
     _movix_season="${4:-1}"
-    
+
     "$python_cmd" "$scraper_path" "$_movix_action" "$_movix_arg" --type "$_movix_type" --season "$_movix_season" --mode "$mode"
 }
 
@@ -224,7 +224,7 @@ cleanup() {
 
 open_in_browser() {
     target_path="$1"
-    
+
     # 1. Path conversion for Windows / Git Bash / MINGW / MSYS / WSL
     win_path="$target_path"
     if command -v cygpath >/dev/null 2>&1; then
@@ -251,7 +251,8 @@ open_in_browser() {
     fi
 
     # 5. Try macOS open
-    if command -v open >/dev/null 2>&1 && [ "$(uname -s)" = "Darwin" ]; then
+    _os=$(uname -s)
+    if command -v open >/dev/null 2>&1 && [ "$_os" = "Darwin" ]; then
         open "$target_path" >/dev/null 2>&1 && return 0
     fi
 
@@ -436,6 +437,7 @@ select_quality() {
 $_result
 EOF
             ;;
+        *) ;;
     esac
     video_link=$(printf "%s" "$_result" | cut -d ">" -f 2)
 }
@@ -443,12 +445,12 @@ EOF
 get_video_link() {
     if [ "$source_type" = "anime-sama" ]; then
         # Use python scraper for anime-sama
-        server_vid=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $4}')
+        server_vid=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 4)
         episode_links=$(call_python_scraper "extract" "$server_vid")
         if [ -z "$episode_links" ]; then
             die "Could not extract video link from Anime-Sama"
         fi
-        
+
         server_type=$(printf "%s" "$server_vid" | cut -d, -f1)
         case "$server_type" in
             vidmoly) m3u8_refr="https://ansembed.net/" ;;
@@ -467,12 +469,12 @@ m3u8_refr >$m3u8_refr"
 
     if [ "$source_type" = "movix" ]; then
         # Use movix python scraper
-        server_vid=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $4}')
+        server_vid=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 4)
         episode_links=$(call_movix_scraper "extract" "$server_vid")
         if [ -z "$episode_links" ]; then
             die "Could not extract video link from Movix"
         fi
-        
+
         movix_server_type=$(printf "%s" "$server_vid" | cut -d, -f1)
         if [ "$movix_server_type" = "sibnet" ]; then
             m3u8_refr="https://video.sibnet.ru/"
@@ -483,7 +485,7 @@ m3u8_refr >$m3u8_refr"
             movix_domain=$("$python_cmd" -c "import movix_scraper; print(movix_scraper.ACTIVE_DOMAIN)")
             m3u8_refr="https://${movix_domain:-movix.date}/"
         fi
-        
+
         origin="" hls="" audio_link="" sub_link=""
         refr="$m3u8_refr"
         links="best >$episode_links
@@ -550,9 +552,9 @@ time_until_next_ep() {
 process_hist_entry() {
     if [ "$source_type" = "anime-sama" ] || [ "$source_type" = "movix" ]; then
         ep_list=$(episodes_list "$anime_id")
-        latest_ep=$(printf "%s\n" "$ep_list" | tail -n 1 | awk '{print $1}')
-        anime_title=$(printf "%s\n" "$anime_title" | sed "s|[0-9]\+ episodes|${latest_ep} episodes|")
-        ep_no=$(printf "%s\n" "$ep_list" | grep -A1 "^${ep_no}[[:space:]]" | awk 'NR==2 {print $1}') 2>/dev/null
+        latest_ep=$(printf "%s\n" "$ep_list" | tail -n 1 | cut -f 1)
+        anime_title=$(printf "%s\n" "$anime_title" | sed -E "s|[0-9]+ episodes|${latest_ep} episodes|")
+        ep_no=$(printf "%s\n" "$ep_list" | sed -n "/^${ep_no}[[:space:]]/{n;p;}" | cut -f 1) 2>/dev/null
         [ -n "$ep_no" ] && printf "%s\t%s - episode %s\n" "$anime_id" "$anime_title" "$ep_no"
         [ -n "$ep_no" ] || printf "%s\t%s - episode %s (up to date)\n" "$anime_id" "$anime_title" "$latest_ep"
     else
@@ -591,6 +593,7 @@ update_history() {
                     printf '%s\t%s\t%s\n' "$e" "$i" "$t"
                     continue
                     ;;
+                *) ;;
             esac
             i="${i#al:}"
             i="${i%%:*}" # normalize legacy provider ids down to AniList
@@ -636,7 +639,7 @@ android_mpv() {
 
 play_episode() {
     if [ "$scans_mode" = "1" ]; then
-        chapter_data=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $4}')
+        chapter_data=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 4)
         if [ -z "$chapter_data" ]; then
             die "Impossible d'extraire les données du chapitre."
         fi
@@ -673,7 +676,7 @@ play_episode() {
         fi
 
         html_file="$scan_cache_dir/chapter.html"
-        cat <<EOF > "$html_file"
+        cat <<EOF >"$html_file"
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -694,10 +697,10 @@ play_episode() {
 EOF
         page_idx=1
         for img_url in $page_urls; do
-            printf '    <img src="%s" loading="lazy" alt="Page %s">\n' "$img_url" "$page_idx" >> "$html_file"
+            printf '    <img src="%s" loading="lazy" alt="Page %s">\n' "$img_url" "$page_idx" >>"$html_file"
             page_idx=$((page_idx + 1))
         done
-        cat <<EOF >> "$html_file"
+        cat <<EOF >>"$html_file"
   </div>
 </body>
 </html>
@@ -761,16 +764,16 @@ EOF
 play() {
     _start=$(printf "%s" "$ep_no" | grep -Eo '^(-1|[0-9]+(\.[0-9]+)?)')
     _end=$(printf "%s" "$ep_no" | grep -Eo '(-1|[0-9]+(\.[0-9]+)?)$')
-    [ "$_start" = "-1" ] && ep_no=$(printf "%s" "$ep_list" | tail -n 1 | awk '{print $1}') && unset _start
+    [ "$_start" = "-1" ] && ep_no=$(printf "%s" "$ep_list" | tail -n 1 | cut -f 1) && unset _start
     [ -z "$_end" ] || [ "$_end" = "$_start" ] && unset _start _end
-    [ "$_start" = "0" ] && _start=$(printf "%s" "$ep_list" | head -n 1 | awk '{print $1}')
-    [ "$_end" = "-1" ] && _end=$(printf "%s" "$ep_list" | tail -n 1 | awk '{print $1}')
+    [ "$_start" = "0" ] && _start=$(printf "%s" "$ep_list" | head -n 1 | cut -f 1)
+    [ "$_end" = "-1" ] && _end=$(printf "%s" "$ep_list" | tail -n 1 | cut -f 1)
     _line_count=$(printf "%s\n" "$ep_no" | wc -l | tr -d "[:space:]")
     if [ "$_line_count" != 1 ] || [ -n "$_start" ]; then
         [ -z "$_start" ] && _start=$(printf "%s\n" "$ep_no" | head -n 1)
         [ -z "$_end" ] && _end=$(printf "%s\n" "$ep_no" | tail -n 1)
         if [ "$source_type" = "anime-sama" ] || [ "$source_type" = "movix" ]; then
-            _range=$(printf "%s\n" "$ep_list" | awk -v s="$_start" -v e="$_end" '$1 >= s && $1 <= e {print $1}')
+            _range=$(printf "%s\n" "$ep_list" | cut -f 1 | sed -nE "/^${_start}\$/,/^${_end}\$/p")
         else
             _range=$(printf "%s\n" "$ep_list" | sed -nE "/^${_start}\$/,/^${_end}\$/p")
         fi
@@ -785,7 +788,7 @@ play() {
         done
     else
         if [ "$source_type" = "anime-sama" ] || [ "$source_type" = "movix" ]; then
-            printf "%s" "$ep_list" | grep -q "^$ep_no[[:space:]]" || die "Invalid episode!"
+            printf "%s" "$ep_list" | grep -q "^${ep_no}[[:space:]]" || die "Invalid episode!"
         else
             printf "%s" "$ep_list" | grep -q "^$ep_no$" || die "Invalid episode!"
         fi
@@ -1021,7 +1024,7 @@ case "$source" in
                 ep_no=$(echo "$result" | cut -f 1)
                 ep_name_display=$(echo "$result" | cut -f 2)
             else
-                ep_name_display=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $3}')
+                ep_name_display=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 3)
                 [ -z "$ep_name_display" ] && ep_name_display=$ep_no
             fi
         else
@@ -1064,8 +1067,8 @@ while cmd=$(printf "next\nreplay\nprevious\nselect\nchange_quality\nquit" | nth 
     case "$cmd" in
         next)
             if [ "$source_type" = "anime-sama" ] || [ "$source_type" = "movix" ]; then
-                ep_no=$(printf "%s" "$ep_list" | grep -A1 "^${ep_no}[[:space:]]" | awk 'NR==2 {print $1}') 2>/dev/null
-                ep_name_display=$(printf "%s" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $3}')
+                ep_no=$(printf "%s\n" "$ep_list" | sed -n "/^${ep_no}[[:space:]]/{n;p;}" | cut -f 1) 2>/dev/null
+                ep_name_display=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 3)
             else
                 ep_no=$(printf "%s" "$ep_list" | sed -n "/^${ep_no}$/{n;p;}") 2>/dev/null
                 ep_name_display=$ep_no
@@ -1074,9 +1077,8 @@ while cmd=$(printf "next\nreplay\nprevious\nselect\nchange_quality\nquit" | nth 
         replay) video_link="$replay" ;;
         previous)
             if [ "$source_type" = "anime-sama" ] || [ "$source_type" = "movix" ]; then
-                ep_no=$(printf "%s" "$ep_list" | grep -B1 "^${ep_no}[[:space:]]" | awk 'NR==1 && $1 != "" {print $1}') 2>/dev/null
-                [ "$(printf "%s" "$ep_list" | head -n 1 | awk '{print $1}')" = "$ep_no" ] && [ "$cmd" = "previous" ] && ep_no=""
-                ep_name_display=$(printf "%s" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $3}')
+                ep_no=$(printf "%s\n" "$ep_list" | sed -n "/^${ep_no}[[:space:]]/{g;1!p;};h" | cut -f 1) 2>/dev/null
+                ep_name_display=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 3)
             else
                 ep_no=$(printf "%s" "$ep_list" | sed -n "/^${ep_no}$/{g;1!p;};h") 2>/dev/null
                 ep_name_display=$ep_no
@@ -1094,7 +1096,7 @@ while cmd=$(printf "next\nreplay\nprevious\nselect\nchange_quality\nquit" | nth 
             ;;
         change_quality)
             if [ "$source_type" = "anime-sama" ]; then
-                avail_servers=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | awk -F'\t' '{print $5}' | tr ',' '\n' | sed '/^$/d')
+                avail_servers=$(printf "%s\n" "$ep_list" | grep "^${ep_no}[[:space:]]" | head -n 1 | cut -f 5 | tr ',' '\n' | sed '/^$/d')
                 [ -z "$avail_servers" ] && avail_servers=$(printf "vidmoly\nuqload\nearnvids\nvoe\nsendvid\nvk")
                 selected_src="$(printf "%s\n" "$avail_servers" | menu "Select server: " "" "$menu_extra_flags")"
                 if [ -n "$selected_src" ]; then
