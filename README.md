@@ -27,7 +27,7 @@
 </p>
 
 <h3 align="center">
-A cli to browse and watch anime (alone AND with friends). This tool scrapes <a href="https://miruro.cx/">Miruro</a> for anime and streaming links.
+A cli to browse and watch anime (alone AND with friends). This tool scrapes <a href="https://miruro.cx/">Miruro</a> for anime and streaming links. and animesama with -a for french subtitles
 </h3>
 
 <h1 align="center">
@@ -75,20 +75,21 @@ If after this the issue persists then open an issue.
 
 ### Tier 1 Support: Linux, Mac, Android
 
-*These Platforms have rock solid support and are used by maintainers and large parts of the userbase.*
+_These Platforms have rock solid support and are used by maintainers and large parts of the userbase._
 
 <details><summary><b>Linux</b></summary>
 
 #### Native Packages
 
-*Native packages have a more robust update cycle, but sometimes they are slow to upgrade. \
-If the one for your platform is up-to-date we suggest going with it.*
+_Native packages have a more robust update cycle, but sometimes they are slow to upgrade. \
+If the one for your platform is up-to-date we suggest going with it._
 
 <details><summary>Debian 13/unstable</summary>
 
 ```sh
 sudo apt install ani-cli
 ```
+
 </details>
 
 <details><summary>Fedora</summary>
@@ -97,29 +98,36 @@ To install mpv (and vlc) you need _RPM Fusion free_ enabled. Simply follow the i
 To be able to install syncplay, you'll need to enable this copr repo (instructions included): https://copr.fedorainfracloud.org/coprs/batmanfeynman/syncplay/.
 
 To install ani-cli:
+
 ```sh
 sudo dnf copr enable derisis13/ani-cli
 sudo dnf install ani-cli
 ```
-*If for your distro uses rpm and you would like to see a native package, open an issue.*
+
+_If for your distro uses rpm and you would like to see a native package, open an issue._
 
 </details><details><summary>Arch</summary>
 
 Build and install from the AUR:
+
 ```sh
 yay -S ani-cli
 ```
+
 Also consider `ani-cli-git`
 
 </details><details><summary>Gentoo</summary>
 
 Build and install from the GURU:
+
 ```sh
 sudo eselect repository enable guru
 sudo emaint sync -r guru
 sudo emerge -a ani-cli
 ```
+
 Consider using the 9999 ebuild.
+
 ```sh
 sudo emerge -a =app-misc/ani-cli-9999
 ```
@@ -130,14 +138,16 @@ On Suse the provided MPV and VLC packages are missing features that are used by 
 You can find instructions on this [here](https://en.opensuse.org/Additional_package_repositories#Packman).
 
 To add the ani-cli copr repo, update then install ani-cli run (on both versions):
+
 ```sh
 zypper addrepo https://download.copr.fedorainfracloud.org/results/derisis13/ani-cli/opensuse-tumbleweed-x86_64/ ani-cli
 zypper dup
 zypper install ani-cli
 ```
+
 You'll get a warning about `Signature verification failed [4-Signatures public key is not available]` but this can be ignored from the prompt.
 
-*Note: package is noarch, so any architecture should work, even though the repo is labelled x86-64*
+_Note: package is noarch, so any architecture should work, even though the repo is labelled x86-64_
 
 </details></details><details><summary><b>MacOS</b></summary>
 
@@ -148,7 +158,8 @@ brew tap pystardust/ani-cli https://github.com/pystardust/ani-cli.git
 brew trust pystardust/ani-cli
 brew install ani-cli && brew install --cask iina
 ```
-*Why iina and not mpv? Drop-in replacement for mpv for MacOS. Integrates well with OSX UI. Excellent support for M1. Open Source.*
+
+_Why iina and not mpv? Drop-in replacement for mpv for MacOS. Integrates well with OSX UI. Excellent support for M1. Open Source._
 
 Alternatively, a [MacPorts](https://www.macports.org/) package is available.
 Install it with `sudo port install ani-cli`.
@@ -163,7 +174,9 @@ Install termux [(Guide)](https://termux.com/)
 pkg up -y
 pkg install ani-cli
 ```
+
 If you're using Android 14 make sure to run this due to [#1206](https://github.com/pystardust/ani-cli/issues/1206):
+
 ```sh
 pkg install termux-am
 ```
@@ -171,15 +184,20 @@ pkg install termux-am
 For players you can use the apk (playstore/fdroid) versions of mpv and vlc. Note that these cannot be checked from termux so a warning is generated when checking dependencies.
 
 Some streams need a referrer. If the selected stream needs one, mpv on Android must read it from a config file:
+
 - Run this command and allow storage permissions:
+
 ```sh
 termux-setup-storage
 ```
+
 - Go to MPV > Settings > Advanced > mpv.conf
 - add this line:
+
 ```txt
 include="/storage/emulated/0/mpv/mpv.config.mp4"
 ```
+
 - Make sure to have storage (photos and videos on newer android) permission allowed to both MPV and termux. These permissions are asked by mpv if you click on the "file picker (legacy)" option.
 
 Some streams that require a referrer may not work in players that cannot pass one, including VLC on Android.
@@ -188,8 +206,8 @@ Some streams that require a referrer may not work in players that cannot pass on
 
 ### Tier 2 Support: Windows, WSL, iOS, Steam Deck, FreeBSD, NetBSD, Ubuntu Touch
 
-*While officially supported, installation is more involved on these platforms and sometimes issues arise. \
-Reach out if you need help.*
+_While officially supported, installation is more involved on these platforms and sometimes issues arise. \
+Reach out if you need help._
 
 <details><summary><b>Windows</b></summary>
 
@@ -198,12 +216,13 @@ Reach out if you need help.*
 #### Using launch.bat (Source Code)
 
 If you have the source code cloned, you can simply run the provided `launch.bat` file.
+
 1. Make sure you have **Git for Windows** and **Python 3** installed.
 2. Double-click `launch.bat` or run it from CMD/PowerShell:
    ```cmd
    .\launch.bat
    ```
-This script will automatically install missing dependencies (like `beautifulsoup4`) and launch the main script through Git Bash.
+   This script will automatically install missing dependencies (like `beautifulsoup4`) and launch the main script through Git Bash.
 
 #### Using Scoop (Recommended for general use)
 
@@ -231,10 +250,11 @@ Then, navigate to `Settings > Profiles > Add a new profile`. Click `+ New empty 
 ![windows-terminal-git-bash-2.png](.assets/windows-terminal-git-bash-2.png)
 
 Next:
-- If you installed git with scoop: Set *Name* as "Git Bash", set *Command line* as `%GIT_INSTALL_ROOT%\bin\bash.exe -i -l`, and set *Icon* as `%GIT_INSTALL_ROOT%\mingw64\share\git\git-for-windows.ico`.
-- If you installed git by other means: Set *Name* as "Git Bash", set *Command line* as `C:\Program Files\Git\bin\bash.exe -i -l`, and set *Icon* as `C:\Program Files\Git\mingw64\share\git\git-for-windows.ico`.
 
-Next, set *Starting Directory* to `%USERPROFILE%`, and ensure that *Hide profile from dropdown* is set to "Off" (otherwise you won't be able to see this profile in the drop down).
+- If you installed git with scoop: Set _Name_ as "Git Bash", set _Command line_ as `%GIT_INSTALL_ROOT%\bin\bash.exe -i -l`, and set _Icon_ as `%GIT_INSTALL_ROOT%\mingw64\share\git\git-for-windows.ico`.
+- If you installed git by other means: Set _Name_ as "Git Bash", set _Command line_ as `C:\Program Files\Git\bin\bash.exe -i -l`, and set _Icon_ as `C:\Program Files\Git\mingw64\share\git\git-for-windows.ico`.
+
+Next, set _Starting Directory_ to `%USERPROFILE%`, and ensure that _Hide profile from dropdown_ is set to "Off" (otherwise you won't be able to see this profile in the drop down).
 
 ![windows-terminal-git-bash-3.png](.assets/windows-terminal-git-bash-3.png)
 
@@ -265,16 +285,13 @@ Restart Windows Terminal. Go to the Git Bash profile and update `ani-cli` with `
 
 Now you can use ani-cli. Read the output of `ani-cli -h` for more help.
 
-
 #### Windows: Known Problems and Solutions
 
 If you have a problem, please update ani-cli to the latest version with `ani-cli -U`. If you still have a problem, please read further.
 
 - Stuck in "Search anime:". This shouldn't happen if you are using the Windows Terminal + Bash setup described above. It happens if you are using the Git Bash terminal (i.e., the mintty terminal). This is a problem between fzf and mintty, which should be resolved in future versions of fzf. For the time being, either use the Windows Terminal setup described above or, if you are dead-set on using the mintty terminal, run `export MSYS=enable_pcon` before running ani-cli.
-- "No such file or directory" or WSL-related errors: This shouldn't happen if you are using the Window Terminal + Bash setup described above. This happens if you run ani-cli in powershell or cmd. This is due WSL's bash.exe being called instead of Git for Windows' bash.exe in `%USERPROFILE%\scoop\shims\ani-cli.cmd`. If you must use powershell or cmd, edit the `%USERPROFILE%\scoop\shims\ani-cli.cmd` file. In File Explorer, go to the `C:\Users\USERNAME\scoop\shims` directory and open the `ani-cli.cmd` file with notepad. Next:
-    - If you installed git with scoop, replace `@bash` with `@"%GIT_INSTALL_ROOT%\bin\bash.exe"`, or
-    - If you installed git by other means, replace `@bash` with `@"C:\Program Files\Git\bin\bash.exe"`.
-This should be fixed if the ani-cli scoop manifest gets updated in [this PR](https://github.com/ScoopInstaller/Extras/pull/13342).
+- "No such file or directory" or WSL-related errors: This shouldn't happen if you are using the Window Terminal + Bash setup described above. This happens if you run ani-cli in powershell or cmd. This is due WSL's bash.exe being called instead of Git for Windows' bash.exe in `%USERPROFILE%\scoop\shims\ani-cli.cmd`. If you must use powershell or cmd, edit the `%USERPROFILE%\scoop\shims\ani-cli.cmd` file. In File Explorer, go to the `C:\Users\USERNAME\scoop\shims` directory and open the `ani-cli.cmd` file with notepad. Next: - If you installed git with scoop, replace `@bash` with `@"%GIT_INSTALL_ROOT%\bin\bash.exe"`, or - If you installed git by other means, replace `@bash` with `@"C:\Program Files\Git\bin\bash.exe"`.
+  This should be fixed if the ani-cli scoop manifest gets updated in [this PR](https://github.com/ScoopInstaller/Extras/pull/13342).
 - curl can cause issues. ani-cli has been tested unsuccessfully with curl `7.83.1` and successfully with `7.86.0`. If you run into issues, try installing a newer one with scoop.
 - If you installed mpv with scoop, your mpv configuration will get read from `C:\Users\USERNAME\scoop\apps\mpv\current\portable_config`. See [the mpv documentation](https://mpv.io/manual/stable/) regarding `portable_config` for more details.
 
@@ -291,6 +308,7 @@ When installing the media player on Windows, make sure that it is on the Windows
 Install iSH and VLC from the app store.
 
 Make sure apk is updated using
+
 ```
 cat > /etc/apk/repositories <<'EOF'
 https://dl-cdn.alpinelinux.org/alpine/edge/main
@@ -306,6 +324,7 @@ apk upgrade --available
 Further details: https://github.com/ish-app/ish/issues/2530
 
 Then run this:
+
 ```sh
 apk add grep sed curl-impersonate bash fzf git ncurses patch ffmpeg
 git clone --depth 1 https://github.com/pystardust/ani-cli ~/.ani-cli
@@ -313,6 +332,7 @@ cp ~/.ani-cli/ani-cli /usr/local/bin/ani-cli
 chmod +x /usr/local/bin/ani-cli
 rm -rf ~/.ani-cli
 ```
+
 For Downloads on iOS in iSH, omit the usual `-d` flag and instead select the Download option in VLC:
 <img width="1170" height="1177" alt="image" src="https://github.com/user-attachments/assets/da25884b-a53d-4888-bee1-4867a8216ddd" />
 
@@ -322,9 +342,9 @@ For Downloads on iOS in iSH, omit the usual `-d` flag and instead select the Dow
 
 #### Copypaste script:
 
-* Switch to Desktop mode (`STEAM` Button > Power > Switch to Desktop)
-* Open `Konsole` (Steam Deck Icon in bottom left corner > System > Konsole)
-* Copy the script, paste it in the CLI and press Enter("A" button on Steam Deck)
+- Switch to Desktop mode (`STEAM` Button > Power > Switch to Desktop)
+- Open `Konsole` (Steam Deck Icon in bottom left corner > System > Konsole)
+- Copy the script, paste it in the CLI and press Enter("A" button on Steam Deck)
 
 ```sh
 [ ! -d ~/.local/bin ] && mkdir ~/.local/bin && echo "export PATH=$HOME/.local/bin:\$PATH" >> ".$(echo $SHELL | sed -nE "s|.*/(.*)\$|\1|p")rc"
@@ -345,6 +365,7 @@ cp ~/.ani-cli/ani-cli ~/.local/bin/
 
 flatpak install io.mpv.Mpv
 ```
+
 press enter("A" button on Steam Deck) on questions
 
 #### Installation in steps:
@@ -354,6 +375,7 @@ press enter("A" button on Steam Deck) on questions
 ```sh
 flatpak install io.mpv.Mpv
 ```
+
 press enter("A" button on Steam Deck) on questions
 
 ##### Install [fzf](https://github.com/junegunn/fzf):
@@ -362,6 +384,7 @@ press enter("A" button on Steam Deck) on questions
 git clone --depth 1 https://github.com/junegunn/fzf.git ~/.fzf
 ~/.fzf/install
 ```
+
 press enter("A" button on Steam Deck) on questions
 
 ##### Make a ~/.local/bin folder if doesn't exist and add it to $PATH
@@ -402,9 +425,11 @@ Type=Application
 Exec=bash -c "source $HOME/.'$(echo $SHELL | sed -nE "s|.*/(.*)\$|\1|p")'rc && konsole --fullscreen -e ani-cli"
 Name=ani-cli' > $HOME/.local/share/applications/ani-cli.desktop
 ```
+
 The .desktop entry will allow to start ani-cli in Konsole directly from "Gaming Mode"
 In Steam Desktop app:
 `Add game` > `Add a non-steam game` > tick a box for `ani-cli` > `Add selected programs`
+
 </details>
 
 <details><summary><b>FreeBSD</b></summary>
@@ -446,7 +471,7 @@ rm -rf ani-cli
 
 <details><summary><b>NetBSD</b></summary>
 
-*Note: run these as root.*
+_Note: run these as root._
 
 #### Copypaste script:
 
@@ -487,22 +512,24 @@ rm -rf ani-cli
 
 <details><summary><b>Ubuntu Touch</b></summary>
 
-*Note: mpv is in desktop mode, so its a bit hard to navigate on a phone.*
+_Note: mpv is in desktop mode, so its a bit hard to navigate on a phone._
 
 The problem is that you need to install and use nix for this to work, and for that you will need to use either <a href="https://next.open-store.io/app/nixmanager.chromiumos-guy/">NixManager</a> (GUI) or <a href="https://github.com/tuxecure/crackle">crackle</a> (CLI). we will be using crackle for copypaste script but feel free to use one or the other.
 
 #### Copypaste script:
+
 ```sh
 wget -q -O - https://github.com/tuxecure/crackle/releases/latest/download/upgradefunc| bash -s setup
 crackle install ani-cli mpv
 ```
+
 This can be achieved from NixManager as well, my personal recommendation is to use NixManager as GUI is easier to use on phones.
 
 </details>
 
 ### Installing from source
 
-*This method works for any unix-like operating system and is a baseline for porting efforts.*
+_This method works for any unix-like operating system and is a baseline for porting efforts._
 
 Install dependencies [(See below)](#dependencies)
 
@@ -516,70 +543,99 @@ rm -rf ani-cli
 
 <details>
 
-* apt:
+- apt:
+
 ```sh
 sudo apt remove ani-cli
 # to remove the repository from apt
 sudo rm -f /etc/apt/trusted.gpg.d/ani-cli.asc /etc/apt/sources.list.d/ani-cli-debian.list
 ```
-* dnf:
+
+- dnf:
+
 ```sh
 sudo dnf remove ani-cli      # for ani-cli
 # disable the repo in dnf
 dnf copr disable derisis13/ani-cli
 ```
+
 You might want to uninstall RPM fusion if you don't use it otherwise
-* zypper:
+
+- zypper:
+
 ```sh
 zypper remove ani-cli
 zypper removerepo ani-cli
 ```
+
 You might want to remove `packman-essentials` if you don't need it otherwise
-* AUR:
+
+- AUR:
+
 ```sh
 yay -R ani-cli
 ```
-* Scoop:
+
+- Scoop:
+
 ```sh
 scoop uninstall ani-cli
 ```
-* Linux:
+
+- Linux:
+
 ```sh
 sudo rm "/usr/local/bin/ani-cli"
 ```
-* Mac:
+
+- Mac:
+
 ```sh
 brew uninstall ani-cli && brew untap pystardust/ani-cli
 ```
-* Windows:
-In **Git Bash** run (as administrator):
+
+- Windows:
+  In **Git Bash** run (as administrator):
+
 ```sh
 rm "/usr/bin/ani-cli"
 ```
-* Termux package
+
+- Termux package
+
 ```sh
 pkg remove ani-cli
 ```
-* Android:
+
+- Android:
+
 ```sh
 rm "$PREFIX/bin/ani-cli"
 ```
-* Steam Deck
+
+- Steam Deck
+
 ```sh
 rm "~/.local/bin/ani-cli"
 rm -rf ~/.ani-cli
 ```
+
 optionally: remove dependencies:
+
 ```sh
 rm ~/.local/bin/yt-dlp
 rm -rf "~/.fzf"
 flatpak uninstall io.mpv.Mpv
 ```
-* iOS
+
+- iOS
+
 ```
 rm -rf /usr/local/bin/ani-cli
 ```
+
 To uninstall other dependencies:
+
 ```
 apk del grep sed curl fzf git ffmpeg ncurses
 ```
@@ -611,6 +667,7 @@ Ani-skip uses the external lua script function of mpv and as such â€“ for now â€
 **Warning:** For now, ani-skip does **not** seem to work under Windows.
 
 ## FAQ
+
 <details>
 	
 * Can I change subtitle language or turn them off? - Subtitles are a separate english track handed to the player, so you can toggle them there (mpv: press `v`). Other languages are not offered. (For Anime-Sama, subtitles are burned into the video).
@@ -629,11 +686,11 @@ Ani-skip uses the external lua script function of mpv and as such â€“ for now â€
 
 ## Homies
 
-* [ani-cli-rs](https://github.com/vorlie/ani-cli-rs): A cross-platform Rust port of ani-cli with two independent Anikoto catalogs and native MegaPlay/KotoCDN playback. (Rust)
-* [jerry](https://github.com/justchokingaround/jerry): stream anime with anilist tracking and syncing, with discord presence (Shell)
-* [anipy-cli](https://github.com/sdaqo/anipy-cli): ani-cli rewritten in python (Python)
-* [GoAnime](https://github.com/alvarorichard/GoAnime): A TUI tool to browse, play, and download anime in Portuguese and English, with Discord RPC, AniList integration, and intro skipping. (Go)
-* [Curd](https://github.com/Wraient/curd): A CLI tool to watch anime with Anilist, Discord RPC, Skip Intro/Outro/Filler/Recap (Go)
-* [ani-skip](https://github.com/synacktraa/ani-skip): Automatically skip opening and ending sequences for IINA on MacOS (Typescript, official IINA plugin API)
-* [ani3ds](https://github.com/affemitwaffe091/ani3ds): A C port of ani-cli for the New 3DS, streaming with subtitles on the console via the hardware video decoder (C)
-* [Vega](https://github.com/diegoaybar/vega): An efficient mpv-based video player for macOS with a polished interface, built for ani-cli: episode info, Skip Intro, AniList sync and Discord presence (Rust)
+- [ani-cli-rs](https://github.com/vorlie/ani-cli-rs): A cross-platform Rust port of ani-cli with two independent Anikoto catalogs and native MegaPlay/KotoCDN playback. (Rust)
+- [jerry](https://github.com/justchokingaround/jerry): stream anime with anilist tracking and syncing, with discord presence (Shell)
+- [anipy-cli](https://github.com/sdaqo/anipy-cli): ani-cli rewritten in python (Python)
+- [GoAnime](https://github.com/alvarorichard/GoAnime): A TUI tool to browse, play, and download anime in Portuguese and English, with Discord RPC, AniList integration, and intro skipping. (Go)
+- [Curd](https://github.com/Wraient/curd): A CLI tool to watch anime with Anilist, Discord RPC, Skip Intro/Outro/Filler/Recap (Go)
+- [ani-skip](https://github.com/synacktraa/ani-skip): Automatically skip opening and ending sequences for IINA on MacOS (Typescript, official IINA plugin API)
+- [ani3ds](https://github.com/affemitwaffe091/ani3ds): A C port of ani-cli for the New 3DS, streaming with subtitles on the console via the hardware video decoder (C)
+- [Vega](https://github.com/diegoaybar/vega): An efficient mpv-based video player for macOS with a polished interface, built for ani-cli: episode info, Skip Intro, AniList sync and Discord presence (Rust)
